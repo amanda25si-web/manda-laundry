@@ -1,9 +1,6 @@
-
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
 use App\Models\Pelanggan;
@@ -43,75 +40,91 @@ Route::get('/home', function () {
     return view('home', compact('paketGuest', 'promoGuest'));
 });
 
-
 // Contact Us
 Route::get('/contact', function () {
     return view('contact');
 })->name('contact');
 
-// Login Admin
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
+// Login
+Route::get('/login', [AuthController::class, 'index'])
+    ->middleware('guest')
+    ->name('login');
 
-// Proses login Admin
-Route::post('/login', function (Request $request) {
-    $request->validate([
-        'username' => 'required|string',
-        'password' => 'required|string',
-    ]);
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('guest')
+    ->name('auth.login');
 
-    $admin = Admin::where('username', $request->username)->first();
+// Registrasi Pelanggan
+Route::get('/register', [AuthController::class, 'registerIndex'])
+    ->middleware('guest')
+    ->name('register');
 
-    if (
-        !$admin ||
-        !Hash::check($request->password, $admin->password)
-    ) {
-        return back()
-            ->withErrors([
-                'username' => 'Username atau password salah.',
-            ])
-            ->withInput($request->only('username'));
-    }
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('guest')
+    ->name('auth.register');
 
-    session(['admin_id' => $admin->getKey()]);
+// Lupa Password
+Route::get('/forgot-password', [AuthController::class, 'forgotPasswordIndex'])
+    ->middleware('guest')
+    ->name('password.request');
 
-    return redirect('/admin');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+    ->middleware('guest')
+    ->name('password.email');
+
+// Reset Password
+Route::get('/reset-password/{token}', [AuthController::class, 'resetPasswordIndex'])
+    ->middleware('guest')
+    ->name('password.reset');
+
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->middleware('guest')
+    ->name('password.update');
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('auth.logout');
+
+// Dashboard dan CRUD Admin
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    // Dashboard Admin
+    Route::get('/admin', function () {
+        $totalAdmin = Admin::count();
+        $totalPelanggan = Pelanggan::count();
+        $totalLayanan = Layanan::count();
+
+        $dataPelanggan = Pelanggan::latest()
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'totalAdmin',
+            'totalPelanggan',
+            'totalLayanan',
+            'dataPelanggan'
+        ));
+    })->name('admin.dashboard');
+
+    // CRUD Admin
+    Route::resource('admin-data', AdminController::class)
+        ->names('admin');
+
+    // CRUD Pelanggan
+    Route::resource('pelanggan', PelangganController::class);
+
+    // CRUD Layanan
+    Route::resource('layanan', LayananController::class);
+
+    // CRUD User
+    Route::resource('user', UserController::class);
+
+    // CRUD Paket Laundry
+    Route::resource('paket-laundry', PaketLaundryController::class)
+        ->parameters(['paket-laundry' => 'id']);
+
+    // CRUD Promo
+    Route::resource('promo', PromoController::class)
+        ->parameters(['promo' => 'id']);
 });
-
-// Dashboard Admin
-Route::get('/admin', function () {
-    $totalAdmin = Admin::count();
-    $totalPelanggan = Pelanggan::count();
-    $totalLayanan = Layanan::count();
-
-    $dataPelanggan = Pelanggan::latest()
-        ->take(5)
-        ->get();
-
-    return view('admin.dashboard', compact(
-        'totalAdmin',
-        'totalPelanggan',
-        'totalLayanan',
-        'dataPelanggan'
-    ));
-})->name('admin.dashboard');
-
-// CRUD Admin
-Route::resource('admin-data', AdminController::class)
-    ->names('admin');
-
-// CRUD Pelanggan
-Route::resource('pelanggan', PelangganController::class);
-
-// CRUD Layanan
-Route::resource('layanan', LayananController::class);
-
-// CRUD User
-Route::resource('user', UserController::class);
-
-Route::resource('paket-laundry', PaketLaundryController::class)
-    ->parameters(['paket-laundry' => 'id']);
-
-Route::resource('promo', PromoController::class)
-    ->parameters(['promo' => 'id']);

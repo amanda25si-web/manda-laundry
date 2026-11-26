@@ -63,15 +63,22 @@
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ route('admin.index') }}">
-                                    Data Admin
-                                </a>
-                            </li>
-                            <li>
+
                                 <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
                                     Dashboard
                                 </a>
+
+                                 <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <form action="{{ route('auth.logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>
+                                            Logout
+                                        </button>
+                                    </form>
+                                </li>
                             </li>
                         </ul>
                     </div>

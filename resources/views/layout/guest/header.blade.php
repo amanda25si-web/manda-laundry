@@ -103,12 +103,24 @@
 
 </ul>
 
-<div class="d-flex justify-content-xl-end align-items-center mt-3 mt-xl-0 ms-xl-3">
-    <a href="{{ url('/login') }}"
+
+
+@auth
+    <form action="{{ route('auth.logout') }}" method="POST" class="d-inline">
+        @csrf
+        <button type="submit"
+            class="btn btn-primary text-white fw-semibold rounded-3 px-4 py-2 text-nowrap">
+            Logout
+        </button>
+    </form>
+@else
+    <a href="{{ route('login') }}"
        class="btn btn-primary text-white fw-semibold rounded-3 px-4 py-2 text-nowrap">
         Login Admin
     </a>
-</div>
+@endauth
+
+
                     </div>
 	            </div>
 	        </div>

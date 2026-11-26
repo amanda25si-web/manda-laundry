@@ -38,11 +38,10 @@
                 <span class="nav-icon"><i class="bi bi-basket" aria-hidden="true"></i></span>
                 <span class="nav-text">Data Layanan</span>
             </a>
-
-
+            
             {{-- MENU PAKET LAUNDRY --}}
             <a class="nav-link {{ request()->routeIs('paket-laundry.*') ? 'active' : '' }}"
-               href="{{ route('paket-laundry.index') }}"
+            href="{{ route('paket-laundry.index') }}">
                 <span class="nav-icon">
                     <i class="bi bi-box-seam" aria-hidden="true"></i>
                 </span>
@@ -51,13 +50,12 @@
 
             {{-- MENU PROMO --}}
             <a class="nav-link {{ request()->routeIs('promo.*') ? 'active' : '' }}"
-              href="{{ route('promo.index') }}"
+            href="{{ route('promo.index') }}">
                 <span class="nav-icon">
                     <i class="bi bi-tags" aria-hidden="true"></i>
                 </span>
                 <span class="nav-text">Data Promo</span>
             </a>
-
 
             <a class="nav-link {{ request()->routeIs('user.*') ? 'active' : '' }}"
                 href="{{ route('user.index') }}">

@@ -1,7 +1,7 @@
 
 @extends('layout.guest.app')
 
-@section('title', 'Login Admin - Laundry Kita')
+@section('title', 'Login - Laundry Kita')
 
 @section('content')
 <div class="container min-vh-100 d-flex justify-content-center align-items-center py-5">
@@ -13,11 +13,24 @@
             <div class="text-center mb-4">
                 <h3 class="fw-bold text-primary">Laundry Kita</h3>
                 <p class="text-muted mb-0">
-                    Silakan login ke akun admin
+                    Silakan login ke akun Anda
                 </p>
             </div>
 
+            {{-- Pesan berhasil --}}
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             {{-- Pesan error --}}
+            @if (session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     {{ $errors->first() }}
@@ -25,23 +38,23 @@
             @endif
 
             {{-- Form login --}}
-            <form action="{{ url('/login') }}" method="POST">
+            <form action="{{ route('auth.login') }}" method="POST">
                 @csrf
 
                 <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
+                    <label for="email" class="form-label">Email</label>
                     <input
-                        type="text"
-                        name="username"
-                        id="username"
+                        type="email"
+                        name="email"
+                        id="email"
                         class="form-control"
-                        placeholder="Masukkan username"
-                        value="{{ old('username') }}"
+                        placeholder="Masukkan email"
+                        value="{{ old('email') }}"
                         required
                     >
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label for="password" class="form-label">Password</label>
                     <input
                         type="password"
@@ -53,14 +66,45 @@
                     >
                 </div>
 
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input
+                            type="checkbox"
+                            name="remember"
+                            id="remember"
+                            class="form-check-input"
+                            value="1"
+                        >
+                        <label for="remember" class="form-check-label">
+                            Ingat saya
+                        </label>
+                    </div>
+
+                    <a href="{{ route('password.request') }}"
+                       class="text-decoration-none small">
+                        Lupa Password?
+                    </a>
+                </div>
+
                 <button type="submit"
                         class="btn btn-primary w-100 fw-semibold">
                     Login
                 </button>
             </form>
 
+            {{-- Registrasi --}}
+            <div class="text-center mt-4">
+                <span class="text-muted">Belum punya akun?</span>
+                <a href="{{ route('register') }}"
+                   class="text-decoration-none fw-semibold">
+                    Daftar sekarang
+                </a>
+            </div>
+
+            {{-- Kembali ke beranda --}}
             <div class="text-center mt-3">
-                <a href="{{ url('/home') }}" class="text-decoration-none">
+                <a href="{{ url('/home') }}"
+                   class="text-decoration-none">
                     Kembali ke Beranda
                 </a>
             </div>
