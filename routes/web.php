@@ -15,6 +15,8 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PaketLaundryController;
 use App\Http\Controllers\PromoController;
+use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\ProfileController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -23,7 +25,7 @@ Route::get('/', function () {
 
 // Halaman Home
 Route::get('/home', function () {
-    $paketGuest = PaketLaundry::with('layanan')->get();
+    $paketGuest = PaketLaundry::with(['layanan', 'gambar'])->get();
 
     $promoGuest = DB::table('promo')
         ->join(
@@ -53,6 +55,15 @@ Route::get('/login', [AuthController::class, 'index'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('guest')
     ->name('auth.login');
+
+// Login With Google
+Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])
+    ->middleware('guest')
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])
+    ->middleware('guest')
+    ->name('google.callback');
 
 // Registrasi Pelanggan
 Route::get('/register', [AuthController::class, 'registerIndex'])
@@ -85,6 +96,15 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('auth.logout');
+
+// Profil Pengguna
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])
+        ->name('profile.index');
+
+    Route::post('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+});
 
 // Dashboard dan CRUD Admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -127,4 +147,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // CRUD Promo
     Route::resource('promo', PromoController::class)
         ->parameters(['promo' => 'id']);
+
+    // Transaksi Laundry
+Route::resource('transaksi', TransaksiController::class);
 });

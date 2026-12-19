@@ -37,4 +37,13 @@ class PaketLaundry extends Model
             'paket_id'
         );
     }
+
+    public function gambar(): HasMany
+    {
+        return $this->hasMany(
+            GambarPaket::class,
+            'paket_id',
+            'paket_id'
+        );
+    }
 }

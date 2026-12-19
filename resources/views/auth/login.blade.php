@@ -92,6 +92,17 @@
                 </button>
             </form>
 
+            {{-- Login With Google --}}
+                <div class="text-center my-3">
+                    <span class="text-muted">atau</span>
+                </div>
+
+                <a href="{{ route('google.redirect') }}"
+                    class="btn btn-secondary w-100">
+                        <i class="fab fa-google me-2"></i>
+                        Login With Google
+                    </a>
+
             {{-- Registrasi --}}
             <div class="text-center mt-4">
                 <span class="text-muted">Belum punya akun?</span>

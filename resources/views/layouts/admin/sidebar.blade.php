@@ -38,7 +38,17 @@
                 <span class="nav-icon"><i class="bi bi-basket" aria-hidden="true"></i></span>
                 <span class="nav-text">Data Layanan</span>
             </a>
-            
+
+              {{-- MENU TRANSAKSI --}}
+            <a class="nav-link {{ request()->routeIs('transaksi.*') ? 'active' : '' }}"
+            href="{{ route('transaksi.index') }}">
+                <span class="nav-icon">
+                    <i class="bi bi-receipt" aria-hidden="true"></i>
+                </span>
+                <span class="nav-text">Data Transaksi</span>
+            </a>
+
+
             {{-- MENU PAKET LAUNDRY --}}
             <a class="nav-link {{ request()->routeIs('paket-laundry.*') ? 'active' : '' }}"
             href="{{ route('paket-laundry.index') }}">

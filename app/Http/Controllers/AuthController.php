@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -7,6 +8,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
 use App\Models\User;
+use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -66,15 +69,25 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => $request->password,
             'role' => 'pelanggan',
         ]);
 
+        // Mengirim link reset password setelah registrasi
+        $status = Password::sendResetLink([
+            'email' => $user->email,
+        ]);
+
         return redirect()->route('login')
-            ->with('success', 'Registrasi berhasil! Silakan login.');
+            ->with(
+                'success',
+                $status === Password::RESET_LINK_SENT
+                    ? 'Registrasi berhasil! Link reset password telah dikirim ke email Anda.'
+                    : 'Registrasi berhasil, tetapi link reset password gagal dikirim. Gunakan fitur Lupa Password.'
+            );
     }
 
     // Menampilkan halaman lupa password
@@ -84,24 +97,23 @@ class AuthController extends Controller
     }
 
     // Mengirim link reset password
-   public function sendResetLink(Request $request)
+    public function sendResetLink(Request $request)
     {
-    $request->validate([
-        'email' => 'required|email|exists:users,email',
-        'password' => 'required|min:8|confirmed',
-    ], [
-        'email.exists' => 'Email tidak terdaftar.',
-        'password.confirmed' => 'Konfirmasi password tidak cocok.',
-        'password.min' => 'Password minimal 8 karakter.',
-    ]);
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ], [
+            'email.exists' => 'Email tidak terdaftar.',
+        ]);
 
-    $user = User::where('email', $request->email)->first();
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
 
-    $user->password = $request->password;
-    $user->save();
-
-    return redirect()->route('login')
-        ->with('success', 'Password berhasil diubah! Silakan login.');
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('success', 'Link reset password berhasil dikirim ke email Anda!')
+            : back()->withErrors([
+                'email' => 'Gagal mengirim link reset password. Silakan coba lagi.'
+            ]);
     }
 
     // Menampilkan halaman reset password
@@ -147,4 +159,55 @@ class AuthController extends Controller
                 'email' => 'Gagal mengubah password. Silakan coba lagi.'
             ]);
     }
+
+        // Mengarahkan pengguna ke Google
+public function redirectToGoogle()
+{
+    return Socialite::driver('google')->redirect();
+}
+
+// Memproses callback dari Google
+public function handleGoogleCallback()
+{
+    try {
+        $googleUser = Socialite::driver('google')->user();
+
+        $user = User::where('google_id', $googleUser->getId())
+            ->first();
+
+        if (!$user) {
+            $user = User::where('email', $googleUser->getEmail())
+                ->first();
+        }
+
+        if (!$user) {
+            $user = User::create([
+                'name' => $googleUser->getName(),
+                'email' => $googleUser->getEmail(),
+                'google_id' => $googleUser->getId(),
+                'password' => Str::random(32),
+                'role' => 'pelanggan',
+            ]);
+        } else {
+            $user->google_id = $googleUser->getId();
+            $user->save();
+        }
+
+        Auth::login($user);
+
+        request()->session()->regenerate();
+
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect('/home');
+
+    } catch (\Exception $e) {
+    Log::error('Google Login Error: ' . $e->getMessage());
+
+    return redirect()->route('login')
+        ->with('error', 'Login Google gagal: ' . $e->getMessage());
+}
+}
 }
