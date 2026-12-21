@@ -6,31 +6,14 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    public function up(): void
+    {
+        // Tabel gambar_paket sudah tersedia di database.
+        // Tidak perlu membuat tabel baru.
+    }
 
-public function up(): void
-{
-    Schema::create('gambar_paket', function (Blueprint $table) {
-        $table->id();
-
-        $table->unsignedBigInteger('paket_id');
-
-        $table->string('gambar');
-
-        $table->timestamps();
-
-        $table->foreign('paket_id')
-            ->references('paket_id')
-            ->on('paket_laundry')
-            ->cascadeOnDelete();
-    });
-}
-
-public function down(): void
-{
-    Schema::dropIfExists('gambar_paket');
-}
-
+    public function down(): void
+    {
+        // Data gambar_paket tetap dipertahankan.
+    }
 };

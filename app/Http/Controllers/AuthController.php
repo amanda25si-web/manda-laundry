@@ -10,6 +10,8 @@ use Illuminate\Auth\Events\PasswordReset;
 use App\Models\User;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Log;
+use App\Models\Pelanggan;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -61,14 +63,21 @@ class AuthController extends Controller
     }
 
     // Memproses registrasi pelanggan
-    public function register(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed',
-        ]);
+    
+// Memproses registrasi pelanggan
+public function register(Request $request)
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:8|confirmed',
+        'no_hp' => 'required|string|max:20',
+        'alamat' => 'required|string',
+    ]);
 
+    DB::transaction(function () use ($request) {
+
+        // Membuat akun pengguna
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -76,19 +85,29 @@ class AuthController extends Controller
             'role' => 'pelanggan',
         ]);
 
-        // Mengirim link reset password setelah registrasi
-        $status = Password::sendResetLink([
-            'email' => $user->email,
+        // Membuat data pelanggan secara otomatis
+        Pelanggan::create([
+            'user_id' => $user->id,
+            'nama' => $request->name,
+            'no_hp' => $request->no_hp,
+            'alamat' => $request->alamat,
         ]);
+    });
 
-        return redirect()->route('login')
-            ->with(
-                'success',
-                $status === Password::RESET_LINK_SENT
-                    ? 'Registrasi berhasil! Link reset password telah dikirim ke email Anda.'
-                    : 'Registrasi berhasil, tetapi link reset password gagal dikirim. Gunakan fitur Lupa Password.'
-            );
-    }
+    // Mengirim link reset password seperti proses sebelumnya
+    $status = Password::sendResetLink([
+        'email' => $request->email,
+    ]);
+
+    return redirect()->route('login')
+        ->with(
+            'success',
+            $status === Password::RESET_LINK_SENT
+                ? 'Registrasi berhasil! Link reset password telah dikirim ke email Anda.'
+                : 'Registrasi berhasil, tetapi link reset password gagal dikirim. Gunakan fitur Lupa Password.'
+        );
+}
+
 
     // Menampilkan halaman lupa password
     public function forgotPasswordIndex()

@@ -64,6 +64,29 @@
                             </div>
 
                             <div class="mb-3">
+                                <label class="form-label fw-semibold">Nomor HP</label>
+                                <input
+                                    type="text"
+                                    name="no_hp"
+                                    class="form-control rounded-3"
+                                    placeholder="Masukkan nomor HP"
+                                    value="{{ old('no_hp') }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Alamat</label>
+                                <textarea
+                                    name="alamat"
+                                    class="form-control rounded-3"
+                                    rows="3"
+                                    placeholder="Masukkan alamat lengkap"
+                                    required
+                                >{{ old('alamat') }}</textarea>
+                            </div>
+
+                            <div class="mb-3">
                                 <label class="form-label fw-semibold">Password</label>
                                 <input
                                     type="password"

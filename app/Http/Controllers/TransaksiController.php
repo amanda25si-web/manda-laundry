@@ -13,14 +13,39 @@ use App\Notifications\LaundrySelesai;
 class TransaksiController extends Controller
 {
     // Menampilkan daftar transaksi
-    public function index()
-    {
-        $transaksi = Transaksi::with(['pelanggan', 'paketLaundry'])
-            ->latest()
-            ->get();
+    
+public function index(Request $request)
+{
+    $query = Transaksi::with(['pelanggan', 'paketLaundry']);
 
-        return view('transaksi.index', compact('transaksi'));
+    // Search berdasarkan nomor transaksi, pelanggan, atau paket
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+            $q->where('no_transaksi', 'like', "%{$search}%")
+                ->orWhereHas('pelanggan', function ($pelanggan) use ($search) {
+                    $pelanggan->where('nama', 'like', "%{$search}%");
+                })
+                ->orWhereHas('paketLaundry', function ($paket) use ($search) {
+                    $paket->where('nama_paket', 'like', "%{$search}%");
+                });
+        });
     }
+
+    // Filter berdasarkan status laundry
+    if ($request->filled('status')) {
+        $query->where('status_laundry', $request->status);
+    }
+
+    // Pagination 10 data per halaman
+    $transaksi = $query->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('transaksi.index', compact('transaksi'));
+}
+
 
     // Form tambah transaksi
     public function create()
@@ -52,7 +77,7 @@ public function store(Request $request)
     $paket = PaketLaundry::with('layanan')
         ->findOrFail($validated['paket_id']);
 
-    $hargaPerKg = $paket->layanan->harga;
+   $hargaPerKg = $paket->harga_paket;
 
     // Hitung total harga otomatis
     $totalHarga = $hargaPerKg * $validated['berat_aktual'];
@@ -136,4 +161,102 @@ public function update(Request $request, $id)
             ->route('transaksi.index')
             ->with('success', 'Transaksi berhasil dihapus!');
     }
+
+    // Menampilkan daftar pesanan milik pelanggan
+public function pesananIndex()
+{
+    $pelanggan = auth()->user()->pelanggan;
+
+    if (!$pelanggan) {
+        abort(403, 'Data pelanggan tidak ditemukan.');
+    }
+
+    $pesanan = Transaksi::with(['paketLaundry.layanan'])
+        ->where('pelanggan_id', $pelanggan->pelanggan_id)
+        ->latest()
+        ->get();
+
+    return view('pesanan.index', compact('pesanan'));
+}
+
+// Menampilkan form pemesanan
+public function pesananCreate()
+{
+    $pelanggan = auth()->user()->pelanggan;
+
+    if (!$pelanggan) {
+        abort(403, 'Data pelanggan tidak ditemukan.');
+    }
+
+    $paketLaundry = PaketLaundry::with('layanan')
+        ->orderBy('nama_paket')
+        ->get();
+
+    return view('pesanan.create', compact(
+        'pelanggan',
+        'paketLaundry'
+    ));
+}
+
+// Menyimpan pesanan pelanggan
+
+public function pesananStore(Request $request)
+{
+    $pelanggan = auth()->user()->pelanggan;
+
+    if (!$pelanggan) {
+        abort(403, 'Data pelanggan tidak ditemukan.');
+    }
+
+    $validated = $request->validate([
+        'paket_id' => 'required|exists:paket_laundry,paket_id',
+        'berat_aktual' => 'required|numeric|min:0.01',
+    ]);
+
+    $paket = PaketLaundry::findOrFail($validated['paket_id']);
+
+    // Periksa batas berat paket
+    if ($validated['berat_aktual'] > $paket->berat_kg) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'berat_aktual' => 'Berat cucian melebihi batas paket. Maksimal '
+                    . $paket->berat_kg . ' kg.'
+            ]);
+    }
+
+    // Harga tetap sesuai paket
+    Transaksi::create([
+        'pelanggan_id' => $pelanggan->pelanggan_id,
+        'paket_id' => $paket->paket_id,
+        'no_transaksi' => 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+        'email_pelanggan' => auth()->user()->email,
+        'tanggal_masuk' => now()->toDateString(),
+        'berat_aktual' => $validated['berat_aktual'],
+        'total_harga' => $paket->harga_paket,
+        'status_laundry' => 'Diproses',
+        'status_pembayaran' => 'Belum Lunas',
+    ]);
+
+    return redirect()
+        ->route('pesanan.index')
+        ->with('success', 'Pesanan laundry berhasil dibuat!');
+}
+
+
+// Menampilkan detail pesanan pelanggan
+public function pesananShow($id)
+{
+    $pelanggan = auth()->user()->pelanggan;
+
+    if (!$pelanggan) {
+        abort(403, 'Data pelanggan tidak ditemukan.');
+    }
+
+    $pesanan = Transaksi::with(['paketLaundry.layanan'])
+        ->where('pelanggan_id', $pelanggan->pelanggan_id)
+        ->findOrFail($id);
+
+    return view('pesanan.show', compact('pesanan'));
+}
 }

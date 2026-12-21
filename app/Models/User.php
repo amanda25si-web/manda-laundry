@@ -4,11 +4,13 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+
 
 #[Fillable(['name', 'email', 'password', 'role', 'google_id', 'foto_profil'])]
 #[Hidden(['password', 'remember_token'])]
@@ -29,4 +31,13 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function pelanggan(): HasOne
+{
+    return $this->hasOne(
+        Pelanggan::class,
+        'user_id',
+        'id'
+    );
+}
 }

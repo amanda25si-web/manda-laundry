@@ -33,7 +33,7 @@ return new class extends Migration
      * Reverse the migrations.
      */
     public function down(): void
-    {
-        Schema::dropIfExists('paket_laundries');
-    }
+{
+    Schema::dropIfExists('paket_laundry');
+}
 };

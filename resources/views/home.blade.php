@@ -32,6 +32,7 @@
             <div class="col-12 col-xl-8">
                 <div class="pt-9 pt-md-10 pt-xl-11 pb-7 pb-md-8 pb-xl-9 max-w-2xl mx-auto mx-xl-0">
                     <div class="mt-4 pt-2">
+
                         <div class="text-center text-xl-start">
 
                             <h1
@@ -52,29 +53,41 @@
                                 Serahkan urusan cucianmu kepada kami!
                             </p>
 
-                            <div class="mt-4 pt-3 d-flex align-items-center justify-content-center justify-content-xl-start column-gap-3">
+                            <div class="mt-4 pt-3 d-flex align-items-center justify-content-center justify-content-xl-start column-gap-3 flex-wrap">
 
-                                <a
-                                    href="#contact-us"
-                                    class="btn btn-lg btn-primary text-white text-sm fw-semibold"
-                                    data-aos-delay="200"
-                                    data-aos="fade"
-                                    data-aos-duration="1500">
-                                    Contact us
-                                </a>
+    @if(auth()->check() && auth()->user()->role === 'pelanggan')
 
-                                <a
-                                    href="#services"
-                                    class="btn btn-lg text-white icon-link icon-link-hover bg-secondary-hover text-sm leading-6 fw-semibold"
-                                    data-aos-delay="300"
-                                    data-aos="fade"
-                                    data-aos-duration="1500">
-                                    Our Services
-                                    <span class="bi align-self-start left-to-right" aria-hidden="true">→</span>
-                                    <span class="bi align-self-start right-to-left" aria-hidden="true">←</span>
-                                </a>
+        <a href="{{ route('pesanan.create') }}"
+           class="btn btn-lg btn-primary text-white text-sm fw-semibold">
+            Pesan Laundry
+        </a>
 
-                            </div>
+    @elseif(auth()->guest())
+
+        <a href="{{ route('login') }}"
+           class="btn btn-lg btn-primary text-white text-sm fw-semibold">
+            Login untuk Memesan
+        </a>
+
+    @endif
+
+    <a href="#contact-us"
+       class="btn btn-lg btn-primary text-white text-sm fw-semibold"
+       data-aos-delay="200"
+       data-aos="fade"
+       data-aos-duration="1500">
+        Contact Us
+    </a>
+
+    <a href="#services"
+       class="btn btn-lg btn-primary text-white text-sm fw-semibold"
+       data-aos-delay="300"
+       data-aos="fade"
+       data-aos-duration="1500">
+        Our Services
+    </a>
+
+</div>
                         </div>
                     </div>
                 </div>

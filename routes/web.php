@@ -106,6 +106,25 @@ Route::middleware('auth')->group(function () {
         ->name('profile.update');
 });
 
+// Pemesanan Laundry Pelanggan
+Route::middleware(['auth', 'role:pelanggan'])
+    ->prefix('pesanan')
+    ->name('pesanan.')
+    ->group(function () {
+
+        Route::get('/', [TransaksiController::class, 'pesananIndex'])
+            ->name('index');
+
+        Route::get('/create', [TransaksiController::class, 'pesananCreate'])
+            ->name('create');
+
+        Route::post('/', [TransaksiController::class, 'pesananStore'])
+            ->name('store');
+
+        Route::get('/{id}', [TransaksiController::class, 'pesananShow'])
+            ->name('show');
+    });
+
 // Dashboard dan CRUD Admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
